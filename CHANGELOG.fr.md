@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57a445d92021d8401deab049a6ca9c81274949f00ac5d9fdae275893ec4a85e0 -->
+<!-- phil-dev source-sha256=c91e7dca85cda12d39eb3179988abd1fa566af88d86c5345bdd53026449ce29f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/ai-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.5-alpha - 2026-12-26
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/user-secrets-bundle` 0.4, et aucune version antérieure.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Exige `phil/usage-meter` 0.1.1-alpha ; les versions antérieures ne sont plus acceptées.
+
+### Sécurité
+
+- Une image de Replicate tient son type de ses premiers octets, jamais du `Content-Type` annoncé : tout ce qui n'est pas
+  une image PNG, JPEG, GIF, WebP ou AVIF fait échouer la tâche. Du HTML ou du SVG gardait son type, et arrivait dans la
+  page par `Media::toDataUri()`.
+- `Media::toDataUri()` n'écrit que le type d'une image matricielle ou d'un son, sans ses paramètres ; tout autre type
+  s'écrit `application/octet-stream`. `mimeType` reste le type annoncé.
+- `TaskRequest` refuse plus de 100 paramètres, ou plus de 1 Mio de noms et de valeurs, avec `InvalidAiValue`, avant que
+  quoi que ce soit soit compté ou appelé.
+- Une réponse en flux s'arrête à 4 Mio, son texte et ses appels d'outils ensemble, avec `TaskFailed` : un flux sans fin
+  remplissait la mémoire.
+- Un flux renouvelle sa place parmi les tâches en cours en même temps. Une place était libérée après 300 secondes,
+  réponse finie ou non, et laissait passer plus de tâches que `quota.concurrency`. La nouvelle option
+  `quota.concurrency_ttl`, 300 par défaut, tient une place plus longtemps pour les appels que rien ne renouvelle : voir
+  [Les tâches en cours en même temps](doc/fr/keys-and-quotas.md#les-tâches-en-cours-en-même-temps).
 
 ## 0.1.4-alpha - 2026-12-18
 

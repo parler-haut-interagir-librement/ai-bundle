@@ -6,6 +6,31 @@ All notable changes to `phil/ai-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.1.5-alpha - 2026-12-26
+
+### Changed
+
+- The development requirements take `phil/user-secrets-bundle` 0.4, and no earlier one.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+- Requires `phil/usage-meter` 0.1.1-alpha; earlier versions are no longer accepted.
+
+### Security
+
+- An image of Replicate takes its type from its first bytes, never from the `Content-Type` announced: anything but a
+  PNG, JPEG, GIF, WebP or AVIF image fails the task. HTML or SVG kept its type, and reached the page through
+  `Media::toDataUri()`.
+- `Media::toDataUri()` writes only the type of a raster image or of a sound, without its parameters; any other type is
+  written `application/octet-stream`. `mimeType` stays the type announced.
+- `TaskRequest` refuses more than 100 parameters, or more than 1 MiB of names and values, with `InvalidAiValue`, before
+  anything is counted or called.
+- A streamed answer stops at 4 MiB, its text and its tool calls together, with `TaskFailed`: a stream without end
+  filled the memory.
+- A stream renews its place among the tasks running at once. A place was freed after 300 seconds, answered or not, and
+  let through more tasks than `quota.concurrency`. The new option `quota.concurrency_ttl`, 300 by default, holds a
+  place longer for the calls nothing renews: see
+  [Tasks running at once](doc/keys-and-quotas.md#tasks-running-at-once).
+
 ## 0.1.4-alpha - 2026-12-18
 
 ### Changed
